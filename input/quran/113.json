@@ -1,0 +1,41 @@
+{
+  "id": 113,
+  "name": "Аль-Фалак",
+  "nameArabic": "الفلق",
+  "verseCount": 5,
+  "dataset": {
+    "slug": "qpc_hafs",
+    "schemaVersion": 3,
+    "script": "text_qpc_hafs",
+    "scriptSha256": "480cbb45578110862a55de91a341e32033adcb02c263175e10b852dd8b1b4ad6",
+    "sourceUrl": "https://github.com/QUD-Technologies/quranic-universal-audio",
+    "license": "CC BY 4.0"
+  },
+  "verses": [
+    {
+      "key": "113:1",
+      "number": 1,
+      "text": "قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ"
+    },
+    {
+      "key": "113:2",
+      "number": 2,
+      "text": "مِن شَرِّ مَا خَلَقَ"
+    },
+    {
+      "key": "113:3",
+      "number": 3,
+      "text": "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ"
+    },
+    {
+      "key": "113:4",
+      "number": 4,
+      "text": "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ"
+    },
+    {
+      "key": "113:5",
+      "number": 5,
+      "text": "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ"
+    }
+  ]
+}

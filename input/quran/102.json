@@ -1,0 +1,56 @@
+{
+  "id": 102,
+  "name": "Ат-Такасур",
+  "nameArabic": "التكاثر",
+  "verseCount": 8,
+  "dataset": {
+    "slug": "qpc_hafs",
+    "schemaVersion": 3,
+    "script": "text_qpc_hafs",
+    "scriptSha256": "480cbb45578110862a55de91a341e32033adcb02c263175e10b852dd8b1b4ad6",
+    "sourceUrl": "https://github.com/QUD-Technologies/quranic-universal-audio",
+    "license": "CC BY 4.0"
+  },
+  "verses": [
+    {
+      "key": "102:1",
+      "number": 1,
+      "text": "أَلۡهَىٰكُمُ ٱلتَّكَاثُرُ"
+    },
+    {
+      "key": "102:2",
+      "number": 2,
+      "text": "حَتَّىٰ زُرۡتُمُ ٱلۡمَقَابِرَ"
+    },
+    {
+      "key": "102:3",
+      "number": 3,
+      "text": "كـَلَّا سَوۡفَ تَعۡلَمُونَ"
+    },
+    {
+      "key": "102:4",
+      "number": 4,
+      "text": "ثُمَّ كـَلَّا سَوۡفَ تَعۡلَمُونَ"
+    },
+    {
+      "key": "102:5",
+      "number": 5,
+      "text": "كـَلَّا لَوۡ تَعۡلَمُونَ عِلۡمَ ٱلۡيَقِينِ"
+    },
+    {
+      "key": "102:6",
+      "number": 6,
+      "text": "لَتَرَوُنَّ ٱلۡجَحِيمَ"
+    },
+    {
+      "key": "102:7",
+      "number": 7,
+      "text": "ثُمَّ لَتَرَوُنَّهَا عَيۡنَ ٱلۡيَقِينِ"
+    },
+    {
+      "key": "102:8",
+      "number": 8,
+      "text": "ثُمَّ لَتُسۡـَٔلُنَّ يَوۡمَئِذٍ عَنِ ٱلنَّعِيمِ"
+    }
+  ]
+}

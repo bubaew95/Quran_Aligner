@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тайминги суры · Quran Aligner</title>
+<style>
+  body { max-width: 42rem; margin: 10vh auto; padding: 1rem; font: 1rem system-ui; }
+  audio { width: 100%; }
+  #verse { font: 2.5rem/2 serif; text-align: center; }
+  mark { background: #ffe477; color: #172519; }
+</style>
+<h1>Чтение суры</h1>
+<audio controls preload="metadata"></audio>
+<p id="status" role="status">Загрузка таймингов…</p>
+<p id="verse" lang="ar" dir="rtl"></p>
+<script type="module">
+const audio = document.querySelector('audio');
+const status = document.querySelector('#status');
+const line = document.querySelector('#verse');
+try {
+  const response = await fetch('./surah_78.json');
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  const surah = await response.json();
+  document.querySelector('h1').textContent = surah.id + '. ' + surah.name;
+  let previousVerse, previousWord, frame;
+  function draw() {
+    const ms = audio.currentTime * 1000 - surah.recording.offsetMs;
+    const active = item => item.startMs <= ms && ms < item.endMs;
+    const verse = surah.verses.find(active);
+    const word = verse?.words.find(active);
+    if (previousVerse === verse && previousWord === word && line.hasChildNodes()) return;
+    previousVerse = verse;
+    previousWord = word;
+    if (!verse) {
+      status.textContent = 'Сейчас нет активного аята';
+      line.textContent = '';
+      return;
+    }
+    status.textContent = 'Аят ' + verse.key;
+    if (!word) {
+      line.textContent = verse.text;
+      return;
+    }
+    const chars = Array.from(verse.text);
+    const [start, end] = word.paint;
+    const mark = document.createElement('mark');
+    mark.textContent = chars.slice(start, end).join('');
+    line.replaceChildren(chars.slice(0, start).join(''), mark, chars.slice(end).join(''));
+  }
+  function tick() {
+    draw();
+    if (!audio.paused) frame = requestAnimationFrame(tick);
+  }
+  audio.onplay = () => { cancelAnimationFrame(frame); tick(); };
+  audio.onpause = () => { cancelAnimationFrame(frame); draw(); };
+  audio.onseeked = draw;
+  audio.onerror = () => { status.textContent = 'Не удалось открыть аудио. Проверьте адрес записи.'; };
+  audio.src = surah.recording.url;
+  draw();
+} catch (error) {
+  status.textContent = 'Ошибка загрузки таймингов. ' + error.message;
+}
+</script>
+</html>

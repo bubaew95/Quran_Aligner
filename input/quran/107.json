@@ -1,0 +1,51 @@
+{
+  "id": 107,
+  "name": "Аль-Маун",
+  "nameArabic": "الماعون",
+  "verseCount": 7,
+  "dataset": {
+    "slug": "qpc_hafs",
+    "schemaVersion": 3,
+    "script": "text_qpc_hafs",
+    "scriptSha256": "480cbb45578110862a55de91a341e32033adcb02c263175e10b852dd8b1b4ad6",
+    "sourceUrl": "https://github.com/QUD-Technologies/quranic-universal-audio",
+    "license": "CC BY 4.0"
+  },
+  "verses": [
+    {
+      "key": "107:1",
+      "number": 1,
+      "text": "أَرَءَيۡتَ ٱلَّذِي يُكَذِّبُ بِٱلدِّينِ"
+    },
+    {
+      "key": "107:2",
+      "number": 2,
+      "text": "فَذَٰلِكَ ٱلَّذِي يَدُعُّ ٱلۡيَتِيمَ"
+    },
+    {
+      "key": "107:3",
+      "number": 3,
+      "text": "وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلۡمِسۡكِينِ"
+    },
+    {
+      "key": "107:4",
+      "number": 4,
+      "text": "فَوَيۡلٞ لِّلۡمُصَلِّينَ"
+    },
+    {
+      "key": "107:5",
+      "number": 5,
+      "text": "ٱلَّذِينَ هُمۡ عَن صَلَاتِهِمۡ سَاهُونَ"
+    },
+    {
+      "key": "107:6",
+      "number": 6,
+      "text": "ٱلَّذِينَ هُمۡ يُرَآءُونَ"
+    },
+    {
+      "key": "107:7",
+      "number": 7,
+      "text": "وَيَمۡنَعُونَ ٱلۡمَاعُونَ"
+    }
+  ]
+}

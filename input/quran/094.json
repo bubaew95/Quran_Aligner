@@ -1,0 +1,56 @@
+{
+  "id": 94,
+  "name": "Аш-Шарх",
+  "nameArabic": "الشرح",
+  "verseCount": 8,
+  "dataset": {
+    "slug": "qpc_hafs",
+    "schemaVersion": 3,
+    "script": "text_qpc_hafs",
+    "scriptSha256": "480cbb45578110862a55de91a341e32033adcb02c263175e10b852dd8b1b4ad6",
+    "sourceUrl": "https://github.com/QUD-Technologies/quranic-universal-audio",
+    "license": "CC BY 4.0"
+  },
+  "verses": [
+    {
+      "key": "94:1",
+      "number": 1,
+      "text": "أَلَمۡ نَشۡرَحۡ لَكَ صَدۡرَكَ"
+    },
+    {
+      "key": "94:2",
+      "number": 2,
+      "text": "وَوَضَعۡنَا عَنكَ وِزۡرَكَ"
+    },
+    {
+      "key": "94:3",
+      "number": 3,
+      "text": "ٱلَّذِيٓ أَنقَضَ ظَهۡرَكَ"
+    },
+    {
+      "key": "94:4",
+      "number": 4,
+      "text": "وَرَفَعۡنَا لَكَ ذِكۡرَكَ"
+    },
+    {
+      "key": "94:5",
+      "number": 5,
+      "text": "فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا"
+    },
+    {
+      "key": "94:6",
+      "number": 6,
+      "text": "إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا"
+    },
+    {
+      "key": "94:7",
+      "number": 7,
+      "text": "فَإِذَا فَرَغۡتَ فَٱنصَبۡ"
+    },
+    {
+      "key": "94:8",
+      "number": 8,
+      "text": "وَإِلَىٰ رَبِّكَ فَٱرۡغَب"
+    }
+  ]
+}
