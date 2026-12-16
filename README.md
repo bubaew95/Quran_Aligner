@@ -1,16 +1,14 @@
 # Quran Aligner
 
-Quran Aligner создаёт **тайминги чтения Корана по словам**. Передайте аудиозапись суры и получите JSON с временем начала и конца каждого аята, слова и буквы в миллисекундах. Арабский текст всех 114 сур уже включён в проект.
+[English](README.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-Используйте JSON на своём сайте, в мобильном приложении или плеере. Например, можно подсвечивать текущее слово, переходить к нужному аяту по нажатию или повторять фрагмент для заучивания. Python нужен только для создания таймингов. Готовый файл можно читать на любом языке.
+Generate **word-by-word Quran timestamps** from a recitation. Quran Aligner matches audio to the Arabic text of any of the 114 surahs and exports ayah, word and letter boundaries in milliseconds. Use the JSON in a website, mobile app or player to highlight words, jump to an ayah or repeat a passage. Only generation requires Python.
 
-[![Поддержать проект](docs/donate.png)](https://pay.cloudtips.ru/p/bf41e0ba)
+[![Support the project](docs/donate.png)](https://pay.cloudtips.ru/p/bf41e0ba)
 
-## Быстрый старт
+## Quick start
 
-В репозитории есть [шаблоны всех 114 сур](input/quran). Подготовьте запись одной полной суры в порядке аятов. Рабочие файлы из `input/audio/`, `models/` и `output/` исключены из Git. В `examples/` лежит отдельный пример результата.
-
-Команды ниже выполняются из корня репозитория в Bash или Zsh. Понадобятся Python 3.11 и FFmpeg в `PATH`. На macOS их можно установить командой `brew install python@3.11 ffmpeg`. На других системах установите их через пакетный менеджер.
+Use Python 3.11 and FFmpeg on your `PATH`. On macOS, run `brew install python@3.11 ffmpeg`. Run the following in Bash or Zsh from the repository root.
 
 ```sh
 python3.11 -m venv .venv
@@ -19,23 +17,21 @@ ffmpeg -version
 mkdir -p input/audio
 ```
 
-Положите запись суры 78 в `input/audio/78.mp3` и выполните команды ниже. При первом запуске нужен интернет для загрузки весов модели (около 1,26 ГБ) в `models/`.
+Place a complete recitation of surah 78 in `input/audio/78.mp3`. The [text templates](input/quran) are included. The first run downloads about 1.26 GB of model weights into `models/`.
 
 ```sh
 .venv/bin/python align.py align --chapter 78 --audio input/audio/78.mp3
 .venv/bin/python align.py validate output/surah_78.json
 ```
 
-- `output/surah_78.json` содержит текст и интервалы для плеера. Чтобы прослушать запись и вручную исправить границы слов, откройте этот файл в [Quran Timeline Editor](https://github.com/bubaew95/Quran_timeline_editor).
-- `output/surah_78_review.json` содержит сведения о записи и слова для проверки на слух. Команда `validate` проверяет структуру и интервалы основного файла без загрузки модели. Точность совпадения со звуком проверяйте на слух.
+- `output/surah_78.json` contains the timeline. Open it in [Quran Timeline Editor](https://github.com/bubaew95/Quran_timeline_editor) to listen and adjust word boundaries.
+- `output/surah_78_review.json` lists words worth checking by ear. `validate` checks structure and timing without loading the model.
 
-**Повторный запуск заменяет результат и отчёт.** После ручных правок сохраните копию или укажите другой путь через `--out`.
+**Rerunning replaces both files.** Back up manual edits or choose another `--out` path. Git ignores working audio, model weights and output files.
 
-## Формат JSON с таймингами
+## Timeline JSON
 
-Для сайта достаточно [основного файла](examples/surah_78.json) и той же записи, по которой получены тайминги. Даже у одного чтеца разные записи могут отличаться темпом и паузами.
-
-Ниже показан первый аят суры 78 со всеми его словами и буквами. В полном файле 40 аятов. Для краткости здесь сокращён только массив `verses`, а `verseCount` оставлен как в оригинале. Для проверки через `validate` используйте полный файл.
+Pair the [complete timeline](examples/surah_78.json) with the exact recording used to generate it. Even the same reciter may pause differently. This excerpt retains the original `verseCount` but shows only the first of 40 ayahs. Use the full file for validation.
 
 ```json
 {
@@ -85,28 +81,21 @@ mkdir -p input/audio
 }
 ```
 
-### Как читать поля
-
-| Поле | Что оно означает |
+| Field | Meaning |
 | --- | --- |
-| `id`, `name`, `nameArabic`, `verseCount` | Номер суры, её название, арабское название и количество аятов. |
-| `reciter` | Имя чтеца или «Не указан». |
-| `recording` | `kind` равен `audio`, `url` указывает на запись, `offsetMs` задаёт смещение в миллисекундах. Генератор записывает 0. |
-| `dataset` | Метаданные шаблона. `slug` обозначает набор данных, `schemaVersion` — версию схемы, `script` и `scriptSha256` — вариант текста и его хеш, `sourceUrl` и `license` — источник и лицензию. |
-| `verses[]` | Аяты в порядке чтения. `key` имеет вид `сура:аят`, `number` — номер аята с единицы, `text` — полный арабский текст с огласовками. |
-| `startMs`, `endMs` | Начало и конец аята, слова или буквы на общей шкале времени. Для поиска активного элемента включайте начало и исключайте конец. В паузе активного слова может не быть. |
-| `words[]` | Произнесённые слова в порядке чтения. `index` — номер слова в исходном тексте аята с единицы. При повторе один и тот же номер встречается несколько раз с разными интервалами. |
-| `words[].paint` | Пара `[от, до)` в кодовых точках строки `verse.text`. Отсчёт с нуля, правая граница исключается. В примере диапазон `[0, 5]` даёт «عَمَّ». |
-| `letters[].wordOccurrence` | Позиция произнесённого слова в массиве `words` с нуля. Например, `0` указывает на `words[0]`. |
-| `letters[].paint` | Массив диапазонов в том же тексте аята. Каждый диапазон включает букву с относящимися к ней знаками. |
-| `letters[].ownsSound` | При `true` у буквы собственный звук. При `false` она разделяет интервал с соседней буквой. В один момент могут быть активны несколько записей. |
+| `id`, `name`, `nameArabic`, `verseCount`, `reciter` | Surah number, localized and Arabic names, ayah count and reciter. |
+| `recording` | `kind` is `audio`. `url` points to the recording. Generated timelines start at `offsetMs: 0`. |
+| `dataset` | Text source, script, schema version, checksum and license from the template. |
+| `verses[]` | Each ayah has a `key` such as `78:1`, a one-based `number` and the original `text`. |
+| `startMs`, `endMs` | Times on the same timeline for ayahs, words and letters. Include the start and exclude the end. Pauses can have no active word. |
+| `words[]` | Spoken occurrences in order. `index` is the one-based word number in the text and can repeat. `paint` is a pair of zero-based Unicode code point offsets in the ayah, end excluded. |
+| `letters[]` | `wordOccurrence` indexes `words` from zero. `paint` is an array of ranges in the ayah. With `ownsSound: false`, a letter shares its interval with a neighbor. |
 
-## Как использовать JSON на сайте
+## Use the timeline on a website
 
-В примере первое слово звучит с 18,882 до 20,762 секунды. В момент 20,762 секунды начинается второе слово. В браузере `audio.currentTime` измеряется в секундах. Переведите его в миллисекунды и вычтите смещение записи.
+The first word starts at 18.882 seconds and the second at 20.762. Convert the browser's playback time to milliseconds and subtract the offset.
 
 ```js
-// surah — объект из JSON, audio — элемент <audio>.
 function currentWord(surah, audio) {
   const ms = audio.currentTime * 1000 - surah.recording.offsetMs;
   const active = item => item.startMs <= ms && ms < item.endMs;
@@ -120,21 +109,19 @@ function currentWord(surah, audio) {
 }
 ```
 
-Используйте `Array.from` для разбиения по кодовым точкам Unicode. Сохраняйте исходные огласовки и пробелы, иначе границы `paint` сместятся. Для перехода к аяту задайте `audio.currentTime = (verse.startMs + surah.recording.offsetMs) / 1000`.
+Keep the original spaces and vowel marks so `Array.from` matches the stored ranges. Seek with `audio.currentTime = (verse.startMs + surah.recording.offsetMs) / 1000`.
 
-### Запуск примера плеера
-
-[Готовая HTML-страница](examples/index.html) загружает JSON, воспроизводит запись по ссылке из `recording.url` и выделяет текущее слово. Из корня репозитория запустите локальный сервер.
+Run the [example player](examples/index.html) from the project root.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory examples
 ```
 
-Откройте [пример в браузере](http://127.0.0.1:8000/) и нажмите кнопку воспроизведения. Для аудио нужен доступ к записи. Чтобы подключить свой файл, положите его в `examples/`, измените путь в `fetch` и убедитесь, что браузеру доступна соответствующая запись. При публикации замените адреса вида `127.0.0.1` на доступные посетителям URL.
+Open [localhost](http://127.0.0.1:8000/) and press play. For your own timeline, put the JSON in `examples/` and update `fetch`. Make sure `recording.url` is accessible to your visitors. Replace any loopback URL before publishing.
 
-## Формат отчёта о выравнивании
+## Review report
 
-[Полный отчёт](examples/surah_78_review.json) помогает выбрать слова для проверки на слух. Плееру он не требуется. Ниже оставлено одно слово из массива `reviewWords`.
+The player only needs the timeline. This [review report](examples/surah_78_review.json) excerpt shows one flagged word.
 
 ```json
 {
@@ -165,76 +152,58 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory examples
 }
 ```
 
-- `chapter` — номер суры, `audioFile` — имя записи, `audioSha256` — SHA-256 локального файла или `null` при потоковом чтении по URL.
-- `durationMs` — длительность всей записи. `searchStartMs` и `searchEndMs` задают область поиска от начала записи.
-- `model`, `device` и `frameStepMs` описывают модель, устройство вычисления и шаг между кадрами в миллисекундах.
-- `tokens` — количество токенов текста, `greedyTokens` — сколько из них модель выбрала как наиболее вероятные хотя бы в одном соответствующем кадре. На верхнем уровне это итоги по суре, внутри `reviewWords` — по конкретному слову.
-- Для каждой записи `reviewWords` найдите аят по `key`, затем слово по `words[wordOccurrence]`. Поля `index`, `text`, `startMs` и `endMs` позволяют проверить его сразу. `minPeakProbability` — наименьшая из пиковых вероятностей токенов слова. Массив может быть пустым.
+- `chapter`, `audioFile` and `audioSha256` identify the input. The hash is `null` for streamed audio. `durationMs` covers the recording while `searchStartMs` and `searchEndMs` delimit the search.
+- `model`, `device` and `frameStepMs` describe the run. `tokens` counts targets and `greedyTokens` counts those ranked first in at least one aligned frame, overall or per word.
+- Locate each `reviewWords` entry using `key` and `words[wordOccurrence]`. A word is flagged if fewer than 60% of its tokens ranked first or its weakest peak probability (`minPeakProbability`) is below 1%. The list can be empty. After editing, read times from the updated timeline.
 
-Отчёт отражает момент генерации. После ручной правки времён используйте актуальные интервалы из основного JSON.
+## Other recordings and templates
 
-## Как выбрать суру
+After downloading the model, try `.venv/bin/python align.py input/audio/78.mp3 --offline`. Without `--chapter` or `--text`, the program tries the filename, then the audio. Specify a number from 1 to 114 if uncertain.
 
-Чтобы сократить команду, можно опустить `align` и передать путь первым аргументом. Например, после загрузки модели выполните `.venv/bin/python align.py input/audio/78.mp3 --offline`. Если номер не задан через `--chapter` или `--text`, программа ищет его в имени файла, затем пытается определить суру по звуку. При неоднозначном результате укажите номер от 1 до 114.
-
-## Другая запись или сура
-
-Передайте свой MP3, WAV или прямую ссылку HTTP(S) и JSON нужной суры. Подходит ранее созданный JSON с таймингами или его версия только с текстом и метаданными, как в `input/quran/079.json`. При смене чтеца укажите его имя и URL той же записи для плеера. Сам анализ читает локальный аудиофайл либо декодирует ссылку потоком, не сохраняя запись на диск.
+Use a local MP3 or WAV with an optional template and playback URL. Replace the sample URLs with your own.
 
 ```sh
 .venv/bin/python align.py align --chapter 78 \
   --audio input/audio/78.wav --text input/quran/078.json \
-  --reciter 'Имя чтеца' --recording-url 'https://example.org/recitations/78.mp3' \
+  --reciter 'Reciter name' --recording-url 'https://example.org/recitations/78.mp3' \
   --out output/surah_78.json --report output/surah_78_review.json
 ```
 
-Если записи нет локально, укажите прямую ссылку на аудио. В примере замените адрес своим. `--recording-url` в этом случае одновременно служит источником аудио и адресом воспроизведения в результате. Файлы `output/surah_<номер>.json` и `output/surah_<номер>_review.json` создаются автоматически, а запись не скачивается целиком. В отчёте `audioSha256` будет равен `null`: хеш не вычисляется, потому что файл не материализуется.
+With no local source, `--recording-url` supplies both the audio stream and the playback URL. FFmpeg decodes the stream without saving an audio file.
 
 ```sh
 .venv/bin/python align.py align --chapter 80 \
   --recording-url 'https://example.org/80.mp3'
 ```
 
-Инструмент сохраняет `name`, `nameArabic`, сведения о тексте в `dataset`, строки `verses[].text` и исходные диапазоны слов. Если в шаблоне опущен массив `words`, слова определяются по тексту. Старые `startMs`, `endMs` и `letters` при выравнивании пропускаются. Каждый результат отсчитывается от начала переданной записи, поэтому `recording.offsetMs` равен нулю.
+Templates can be existing timelines or [text and metadata](input/quran/079.json). Alignment preserves text and word ranges, splits text if `words` is missing and replaces old timings. For repeats, add `"occurrences": [1, 2, 1, 2, 3]` to an ayah to repeat its first two words. The companion editor currently requires unique word indices.
 
-По умолчанию каждый аят читается один раз в порядке текста. Если чтец повторяет слова, задайте последовательность для соответствующего аята во входном JSON. Например, `"occurrences": [1, 2, 1, 2, 3]` означает, что первые два слова произнесены дважды. Для длинного вступления или посторонней речи по краям можно сузить поиск с помощью `--start-ms` и `--end-ms`. В итоговом JSON сохраняется время относительно полной записи.
+FFmpeg decodes mono audio at 16 kHz. The [Arabic wav2vec2 model](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-arabic) processes overlapping windows and CTC aligns letters at 20 ms steps. Listen closely around long vowels, connected speech and pauses.
 
-## Как получаются границы
+## Command reference
 
-FFmpeg декодирует запись в моно, 16 кГц. Arabic wav2vec2 оценивает звук в перекрывающихся окнах. По этим оценкам CTC-выравнивание находит последовательность букв на общей шкале времени. У штатной модели шаг 20 мс. Интервал звука продолжается до начала следующего звука или до длительной паузы. Произвольное вступление и окончание могут остаться за пределами текста. [Карточка модели](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-arabic)
-
-Модель распознаёт арабскую речь. При маддах, слитном чтении и расхождениях между произношением и написанием буквенные границы требуют проверки на слух. Отчёт `*_review.json` содержит номер аята, слово и интервал для прослушивания. Слово попадает в `reviewWords`, если меньше 60% его токенов оказались наиболее вероятными хотя бы в одном из выровненных кадров или пиковая вероятность отдельного токена ниже 1%. Это критерий для отбора на проверку. Поле `audioSha256` позволяет сверить использованную запись.
-
-## Справочник команд
-
-| Параметр команды `align` | Назначение |
+| Option | Use |
 | --- | --- |
-| `--audio` или позиционный аргумент | Файл или прямая ссылка. Выберите один способ. Для простого имени поиск идёт также в `input/audio/`. |
-| `--chapter`, `--text` | Номер суры и путь к своему шаблону. Если заданы оба, номер должен совпадать с `id`. |
-| `--reciter`, `--recording-url` | Имя чтеца и адрес воспроизведения. Для локального файла без привязанного URL программа может записать `http://127.0.0.1:8000/<имя>`. Сервер автоматически не запускается. |
-| `--start-ms`, `--end-ms` | Область поиска в миллисекундах от начала записи. В ней должно поместиться чтение всего переданного текста. |
-| `--out` | Путь к результату. Недостающие каталоги создаются автоматически. |
-| `--report` или `--no-report` | Свой путь к отчёту или отключение отчёта. По умолчанию к имени результата добавляется `_review` перед расширением. |
-| `--device` | `auto` выбирает доступный MPS на Mac или CPU. Можно явно указать `mps` или `cpu`. |
-| `--model`, `--cache-dir` | Идентификатор совместимой арабской модели Wav2Vec2 CTC на Hugging Face или путь к ней и каталог кэша (по умолчанию `models/`). |
-| `--offline` | Использовать только локальные веса. Для сетевого источника аудио всё равно нужен интернет. |
-| `--chunk-seconds` | Размер окна от 1 до 60 секунд, по умолчанию 16. При нехватке памяти попробуйте 8. |
+| `--audio` | Local file or direct HTTP(S) URL. Alternatively pass it as the first argument. Bare filenames are also searched in `input/audio/`. |
+| `--chapter`, `--text` | Surah number and template path. The number must match the template `id`. |
+| `--reciter`, `--recording-url` | Reciter and playback URL. A local file may default to a loopback URL on port 8000. No server starts automatically. |
+| `--start-ms`, `--end-ms` | Restrict the search to a segment containing all supplied text. Times remain relative to the full recording. |
+| `--out`, `--report`, `--no-report` | Set the output path and optional report path or skip the report. The default report suffix is `_review.json`. |
+| `--device` | `auto` selects MPS where available on Mac, otherwise CPU. You can force `mps` or `cpu`. |
+| `--model`, `--cache-dir`, `--offline` | Hugging Face model ID or local path, cache directory and cached weights only. Streaming still requires internet. |
+| `--chunk-seconds` | Window length from 1 to 60 seconds, default 16. Try 8 to reduce memory use. |
 
-Для пакетной обработки откройте [downloader.sh](downloader.sh) и замените весь список между `done <<'EOF'` и `EOF`, включая строку `...`, своими строками вида `78|https://example.org/78.mp3`. Запустите `bash downloader.sh`. Скрипт последовательно создаёт тайминги, пропускает ошибки и выводит номера неудачных сур в конце. Аудиофайлы он не сохраняет.
+## Batch processing, editing and tests
 
-## Передача в Timeline Editor
+Replace the entire list including `...` in [downloader.sh](downloader.sh) with lines like `78|https://example.org/78.mp3`. Run `bash downloader.sh` to process each URL and list failures. The script saves timings only.
 
-Скачайте [редактор с GitHub](https://github.com/bubaew95/Quran_timeline_editor) и установите зависимости по инструкции в его README. Скопируйте основной JSON в `output/` редактора, а исходную запись в его `input/audio/`. Используйте одинаковый номер, например `surah_78.json` и `78.mp3`. Для совместной работы без копирования задайте при запуске редактора `QURAN_TIMELINE_OUTPUT_DIR` и `QURAN_TIMELINE_AUDIO_DIR` с абсолютными путями к соответствующим папкам генератора. После сохранения правок проверьте исправленный файл командой `validate`.
-
-## Проверка установки
+Copy the main JSON to the editor's `output/` and the matching audio to `input/audio/`. To share files, point `QURAN_TIMELINE_OUTPUT_DIR` and `QURAN_TIMELINE_AUDIO_DIR` at the generator's folders. Run `validate` after editing.
 
 ```sh
 .venv/bin/python align.py align --help
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Если FFmpeg не читает URL, проверьте, что ссылка ведёт непосредственно на запись, или скачайте её самостоятельно и передайте путь. Если `--offline` не находит модель, повторите запуск с сетью без этого флага и с тем же каталогом кэша.
+## License and text sources
 
-## Источники текста
-
-По метаданным `dataset` в шаблонах, 113 сур используют [Quranic Universal Audio](https://github.com/QUD-Technologies/quranic-universal-audio) (CC BY 4.0), а [сура 79](input/quran/079.json) указывает [Tanzil](https://tanzil.net) (CC BY 3.0). Сохраняйте сведения об источниках при передаче результатов.
+The project's original code uses the [MIT License](LICENSE). Text, recordings and model weights retain their own terms. According to the template metadata, 113 surahs credit [Quranic Universal Audio](https://github.com/QUD-Technologies/quranic-universal-audio) (CC BY 4.0) and [surah 79](input/quran/079.json) credits [Tanzil](https://tanzil.net) (CC BY 3.0). Preserve source attribution when distributing results.
